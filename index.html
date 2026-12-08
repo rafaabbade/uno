@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uno de Estratégias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f7; --painel:#fff; --texto:#1c2230; --suave:#6b7385; --linha:#e5e8ee; --linha-forte:#d3d8e2;
+  --destaque:#3b5bdb; --destaque-claro:#edf1ff; --ok:#15803d; --ok-claro:#e8f6ed; --aviso:#b45309; --aviso-claro:#fff6e6;
+  --vermelho:#e03131; --azul:#1c7ed6; --verde:#2f9e44; --amarelo:#f5b70a; --preto:#1f2229;
+  --raio:16px; --sombra:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--texto);font:15px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h2{font-size:18px;font-weight:800;margin:0}
+.suave{color:var(--suave)}
+.pequeno{font-size:13px}
+
+/* topo */
+header{background:var(--painel);border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:5}
+.topo{max-width:1140px;margin:0 auto;padding:10px 16px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:-.2px}
+.logo{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--vermelho) 0 25%,var(--azul) 0 50%,var(--verde) 0 75%,var(--amarelo) 0);box-shadow:inset 0 0 0 5px #fff,0 0 0 1px var(--linha)}
+nav{display:flex;gap:2px;background:var(--bg);padding:4px;border-radius:12px}
+nav button{border:0;background:transparent;padding:7px 16px;border-radius:9px;font-weight:700;color:var(--suave);cursor:pointer}
+nav button.ativo{background:var(--painel);color:var(--texto);box-shadow:var(--sombra)}
+main{max-width:1140px;margin:0 auto;padding:20px 16px 48px}
+.aba{display:none}.aba.ativa{display:block}
+
+/* blocos */
+.painel{background:var(--painel);border:1px solid var(--linha);border-radius:var(--raio);padding:18px;box-shadow:var(--sombra);margin-bottom:16px}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.grade{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.grade.igual{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.codigo-painel{position:sticky;top:76px}
+.codigo-painel pre.codigo{max-height:calc(100vh - 190px)}
+@media (max-width:820px){.grade,.grade.igual{grid-template-columns:1fr}.codigo-painel{position:static}}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* botões e campos */
+.btn{border:1px solid var(--linha-forte);background:var(--painel);padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--destaque);color:var(--destaque)}
+.btn.principal{background:var(--destaque);border-color:var(--destaque);color:#fff}
+.btn.principal:hover{filter:brightness(1.08);color:#fff}
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+.icone{border:0;background:transparent;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--suave);font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.icone:hover{background:var(--bg);color:var(--texto)}
+.icone:disabled{opacity:.25;pointer-events:none}
+input[type=text],select{border:1px solid var(--linha-forte);border-radius:10px;padding:8px 10px;background:var(--painel);width:100%}
+input[type=text]:focus,select:focus{outline:2px solid var(--destaque-claro);border-color:var(--destaque)}
+.nome-est{font-size:18px;font-weight:800;padding:10px 12px}
+.rotulo{font-size:12px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 6px;display:block}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;font-weight:700;font-size:13px;color:var(--suave);cursor:pointer}
+.seg button.sel{background:var(--painel);color:var(--destaque);box-shadow:var(--sombra)}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.dois{grid-template-columns:1fr}}
+
+/* peças */
+.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.passo{display:flex;align-items:center;gap:10px;border:1px solid var(--linha);border-radius:12px;padding:8px 8px 8px 10px;background:var(--painel)}
+.passo .num{width:26px;height:26px;border-radius:50%;background:var(--destaque);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.passo .txt{flex:1;min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.passo .txt b{font-weight:800}
+.passo .acoes{display:flex;flex:none}
+.passo.desligado{background:var(--bg);border-style:dashed}
+.passo.desligado .txt b{color:var(--suave);font-weight:700}
+.passo .num.vazio-num{background:transparent;border:2px dashed var(--linha-forte)}
+.chave{position:relative;width:38px;height:22px;border-radius:99px;border:0;background:var(--linha-forte);cursor:pointer;flex:none;padding:0}
+.chave::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.chave.on{background:var(--destaque)}
+.chave.on::after{left:19px}
+.vazio{border:2px dashed var(--linha-forte);border-radius:12px;padding:16px;text-align:center;color:var(--suave);font-size:14px}
+
+/* estratégias salvas */
+.salvas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.salva{border:1px solid var(--linha);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.salva b{font-weight:800}
+.salva ol{margin:0;padding-left:20px;font-size:13px;color:var(--suave)}
+.salva .linha{margin-top:auto;padding-top:4px}
+.salva .btn{padding:5px 10px;font-size:13px}
+.selo{font-size:11px;font-weight:800;background:var(--bg);color:var(--suave);padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.3px}
+
+/* código */
+pre.codigo{background:#161a23;color:#e4e7ee;border-radius:12px;padding:14px 16px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;margin:0;max-height:560px;overflow-y:auto}
+pre.codigo.quebra{white-space:pre-wrap}
+pre.codigo .kw{color:#ffc857;font-weight:600}
+pre.codigo .com{color:#7f8aa3}
+pre.codigo .str{color:#9be38a}
+pre.codigo .passo-t{color:#8ab4ff;font-weight:600}
+.ok-msg{font-size:13px;color:var(--ok);font-weight:700}
+.erro-msg{font-size:13px;color:var(--aviso);font-weight:700}
+
+/* cartas */
+.carta{display:inline-flex;align-items:center;justify-content:center;width:46px;height:68px;border-radius:9px;color:#fff;font-weight:900;font-size:18px;margin:2px;vertical-align:middle;user-select:none;position:relative;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.12);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.carta.pq{width:30px;height:44px;font-size:12px;border-width:2px;border-radius:6px}
+.carta.gr{width:72px;height:106px;font-size:30px;border-width:4px;border-radius:12px}
+.carta.R{background:var(--vermelho)}.carta.B{background:var(--azul)}.carta.G{background:var(--verde)}.carta.Y{background:var(--amarelo)}
+.carta.W{background:conic-gradient(var(--vermelho) 0 25%,var(--azul) 0 50%,var(--verde) 0 75%,var(--amarelo) 0)}
+.carta.W span{background:var(--preto);border-radius:6px;padding:0 5px}
+.carta.verso{background:var(--preto);background-image:radial-gradient(circle at 50% 50%,#e03131 0 30%,transparent 31%)}
+.carta.clicavel{cursor:pointer;box-shadow:0 0 0 3px var(--ok),0 4px 10px rgba(0,0,0,.15);transform:translateY(-3px)}
+.carta.clicavel:hover{transform:translateY(-7px)}
+.carta.apagada{opacity:.35}
+.carta.possivel{box-shadow:0 0 0 2px var(--destaque)}
+.carta.escolhida{box-shadow:0 0 0 3px var(--preto),0 0 0 6px var(--amarelo);transform:translateY(-4px)}
+
+/* partida */
+.assentos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0 14px}
+.assentos label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.4px}
+.assentos select{text-transform:none;letter-spacing:0;font-weight:600;color:var(--texto);font-size:14px}
+.mesa{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mesa-info{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.dado{display:flex;flex-direction:column;gap:2px}
+.dado small{font-size:11px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.4px}
+.dado b{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.bola{display:inline-block;width:16px;height:16px;border-radius:50%}
+.acumulado{background:var(--aviso-claro);color:var(--aviso);border-radius:10px;padding:6px 12px;font-weight:800}
+.humano{margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)}
+.humano:empty{display:none}
+.jogadores{display:flex;flex-direction:column;gap:10px}
+.jogador{border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
+.jogador.vez{border-color:var(--destaque);box-shadow:0 0 0 3px var(--destaque-claro)}
+.jogador.venceu{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-claro)}
+.jogador .nome{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;font-weight:800}
+.etiqueta{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--suave)}
+.etiqueta.vez{background:var(--destaque-claro);color:var(--destaque)}
+.etiqueta.ultimo{background:#fff3c4;color:#7a5a00}
+.etiqueta.ganhou{background:var(--ok-claro);color:var(--ok)}
+.porque ol{padding-left:22px;margin:8px 0}
+.porque li{margin-bottom:6px}
+.porque .apagado{color:var(--suave)}
+.porque p{margin:8px 0}
+.historico{max-height:280px;overflow:auto;font-size:14px}
+.historico div{padding:6px 0;border-bottom:1px solid var(--linha)}
+.historico div:last-child{border-bottom:0}
+.cores-btn button{border:0;border-radius:10px;color:#fff;font-weight:800;padding:8px 14px;cursor:pointer;margin-right:6px}
+.vitoria{background:var(--ok-claro);color:var(--ok);border-radius:12px;padding:10px 14px;font-weight:800}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--suave);font-weight:700;cursor:pointer}
+
+/* simulação */
+.resultado{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.res-linha{display:grid;grid-template-columns:minmax(120px,1fr) 2fr 70px;gap:12px;align-items:center}
+.res-linha .nome{font-weight:800}
+.barra{height:26px;background:var(--bg);border-radius:8px;overflow:hidden;position:relative}
+.barra div{height:100%;background:var(--destaque);border-radius:8px}
+.barra .justo{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--texto);opacity:.35}
+.res-linha .pct{font-weight:900;font-size:17px;text-align:right}
+.nota{font-size:13px;color:var(--suave);margin:14px 0 0}
+.alerta{background:var(--aviso-claro);color:var(--aviso);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;margin-top:12px}
+
+/* regras */
+.regras ul,.regras ol{padding-left:20px;margin:8px 0 18px}
+.regras li{margin-bottom:6px}
+.codigos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px;margin:8px 0 18px;font-size:14px}
+.codigos code{font-family:"JetBrains Mono",monospace;font-weight:600;background:var(--bg);padding:1px 6px;border-radius:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <div class="marca"><span class="logo"></span>Uno de Estratégias</div>
+    <nav id="nav">
+      <button data-aba="estrategias" class="ativo">Estratégias</button>
+      <button data-aba="partida">Partida</button>
+      <button data-aba="simular">Simular</button>
+      <button data-aba="regras">Regras</button>
+    </nav>
+  </div>
+</header>
+<main>
+
+<!-- ESTRATÉGIAS -->
+<section id="aba-estrategias" class="aba ativa">
+  <div class="grade igual">
+    <div class="painel">
+      <div class="cab"><h2 id="ed-titulo">Nova estratégia</h2><button class="btn" id="ed-limpar">Começar do zero</button></div>
+      <input type="text" id="ed-nome" class="nome-est" placeholder="Nome da estratégia" maxlength="40">
+      <span class="rotulo">Ordem de prioridade</span>
+      <p class="suave pequeno" style="margin:-2px 0 10px">Ligue as peças que quer usar e ordene com as setas. As desligadas não entram na estratégia.</p>
+      <ul class="lista" id="ed-ordem"></ul>
+      <div class="dois">
+        <div><span class="rotulo">Cor do coringa</span><select id="ed-cor"></select></div>
+        <div><span class="rotulo">Se recebo +2 ou +4</span><select id="ed-defesa"></select></div>
+      </div>
+      <div class="linha" style="margin-top:18px">
+        <button class="btn principal" id="ed-salvar">Salvar estratégia</button>
+        <span id="ed-msg"></span>
+      </div>
+    </div>
+    <div class="painel codigo-painel">
+      <div class="cab">
+        <h2>Código</h2>
+        <div class="linha">
+          <div class="seg" id="cod-modo"><button data-modo="pseudo" class="sel">Pseudocódigo</button><button data-modo="python">Python</button></div>
+          <button class="btn" id="cod-copiar">Copiar</button>
+        </div>
+      </div>
+      <div id="ed-codigo"></div>
+    </div>
+  </div>
+
+  <div class="painel">
+    <div class="cab"><h2>Estratégias salvas</h2><span class="suave pequeno">ficam guardadas neste computador</span></div>
+    <div class="salvas" id="lista-estrategias"></div>
+    <div class="cab" style="margin-top:20px"><h2>Estratégias do computador</h2></div>
+    <div class="salvas" id="lista-presets"></div>
+  </div>
+</section>
+
+<!-- PARTIDA -->
+<section id="aba-partida" class="aba">
+  <div class="painel" id="p-config">
+    <div class="cab"><h2>Quem joga</h2><div class="seg" id="p-n"><button class="sel">2</button><button>3</button><button>4</button></div></div>
+    <div class="assentos" id="p-assentos"></div>
+    <button class="btn principal" id="p-comecar">Começar partida</button>
+  </div>
+  <div id="p-jogo" hidden>
+    <div class="painel">
+      <div class="mesa">
+        <div class="mesa-info" id="p-mesa"></div>
+        <div class="linha">
+          <button class="btn" id="p-voltar" title="Desfazer a última jogada">↶ Voltar</button>
+          <button class="btn principal" id="p-prox">Próxima jogada</button>
+          <button class="btn" id="p-auto">Automático</button>
+          <button class="btn" id="p-fim">Até o fim</button>
+          <button class="btn" id="p-nova">Nova partida</button>
+        </div>
+      </div>
+      <div class="humano" id="p-humano"></div>
+    </div>
+    <div class="grade">
+      <div class="painel">
+        <div class="cab"><h2>Jogadores</h2><label class="toggle"><input type="checkbox" id="p-ver" checked> mostrar todas as mãos</label></div>
+        <div class="jogadores" id="p-jogadores"></div>
+      </div>
+      <div>
+        <div class="painel porque"><div class="cab"><h2 id="p-porque-titulo">Última jogada</h2></div><div id="p-porque"></div></div>
+        <div class="painel"><div class="cab"><h2>Histórico</h2></div><div class="historico" id="p-log"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULAR -->
+<section id="aba-simular" class="aba">
+  <div class="painel">
+    <div class="cab"><h2>Quem joga</h2><div class="seg" id="s-n"><button class="sel">2</button><button>3</button><button>4</button></div></div>
+    <div class="assentos" id="s-assentos"></div>
+    <div class="linha">
+      <span class="pequeno suave" style="font-weight:700">Partidas</span>
+      <div class="seg" id="s-qtd"><button>10</button><button>100</button><button class="sel">1000</button><button>10000</button></div>
+      <button class="btn principal" id="s-rodar">Simular</button>
+      <span id="s-prog" class="suave pequeno"></span>
+    </div>
+  </div>
+  <div class="painel" id="s-res" hidden></div>
+</section>
+
+<!-- REGRAS -->
+<section id="aba-regras" class="aba">
+  <div class="painel regras">
+    <h2>Regras deste Uno</h2>
+    <ul>
+      <li>108 cartas: 4 cores com 0 a 9, Pular, Inverter e +2, mais 4 Coringas e 4 Coringas +4. Cada jogador começa com 7.</li>
+      <li>Vale jogar carta da <b>mesma cor</b>, do <b>mesmo número ou símbolo</b>, ou um <b>coringa</b>.</li>
+      <li>Sem carta para jogar, compra uma. Se ela servir, joga na hora; se não, passa a vez.</li>
+      <li><b>Pular:</b> o próximo perde a vez. <b>Inverter:</b> muda o sentido (com 2 jogadores, funciona como Pular).</li>
+      <li><b>Penalidade acumula:</b> sobre +2 só outro +2; sobre +4 só outro +4. Quem não devolve compra tudo e perde a vez.</li>
+      <li>Quem começa é sorteado. Ganha quem ficar sem cartas primeiro.</li>
+    </ul>
+    <h2>Como a estratégia escolhe</h2>
+    <ol>
+      <li>Separa as cartas que podem ser jogadas.</li>
+      <li>Passa pelos passos na ordem. Cada passo fica só com as cartas que passam nele; se nenhuma passa, o passo é ignorado.</li>
+      <li>Se sobrar mais de uma, vale o <b>desempate fixo</b>: a primeira em ordem alfabética do código da carta. Nada é sorteado.</li>
+    </ol>
+    <h2>Códigos das cartas no Python</h2>
+    <p class="suave" style="margin:6px 0">Cada carta é um texto de 2 letras: a cor e depois o símbolo.</p>
+    <div class="codigos">
+      <span><code>A</code> amarelo</span><span><code>R</code> vermelho</span><span><code>V</code> verde</span><span><code>Z</code> azul</span>
+      <span><code>0</code>–<code>9</code> números</span><span><code>+</code> +2</span><span><code>I</code> Inverter</span><span><code>P</code> Pular</span>
+      <span><code>CC</code> Coringa</span><span><code>CQ</code> Coringa +4</span><span>ex.: <code>R7</code> <code>Z+</code> <code>AP</code></span>
+    </div>
+    <h2>Um turno em pseudocódigo</h2>
+    <div id="regras-turno" style="margin-top:10px"></div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+// ---------- cartas ----------
+const CORES = ["R", "B", "G", "Y"];
+const NOME_COR = { R: "Vermelho", B: "Azul", G: "Verde", Y: "Amarelo" };
+const HEX_COR = { R: "#e03131", B: "#1c7ed6", G: "#2f9e44", Y: "#f5b70a" };
+const NOME_SIMB = { P: "Pular", I: "Inverter", "+2": "+2", C: "Coringa", "+4": "Coringa +4" };
+const ROTULO = { P: "⊘", I: "⇄", "+2": "+2", C: "★", "+4": "+4" };
+// código de 2 letras usado no Python: cor + símbolo
+const COD_COR = { R: "R", B: "Z", G: "V", Y: "A" };
+const COD_SIMB = { P: "P", I: "I", "+2": "+", C: "C", "+4": "Q" };
+const codigo = c => (c.c === null ? "C" : COD_COR[c.c]) + (COD_SIMB[c.v] || c.v);
+// empate na cor do coringa: ordem alfabética do código (A, R, V, Z)
+const CORES_ALFA = ["Y", "R", "G", "B"];
+
+function criarBaralho() {
+  const b = [];
+  let id = 0;
+  for (const c of CORES) {
+    b.push({ id: id++, c, v: "0" });
+    for (const v of ["1","2","3","4","5","6","7","8","9","P","I","+2"]) {
+      b.push({ id: id++, c, v });
+      b.push({ id: id++, c, v });
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    b.push({ id: id++, c: null, v: "C" });
+    b.push({ id: id++, c: null, v: "+4" });
+  }
+  return b;
+}
+const ehNumero = carta => /^\d$/.test(carta.v);
+function nomeCarta(carta) {
+  if (carta.c === null) return NOME_SIMB[carta.v];
+  return NOME_COR[carta.c] + " " + (NOME_SIMB[carta.v] || carta.v);
+}
+function htmlCarta(carta, extra = "") {
+  const cls = carta.c === null ? "W" : carta.c;
+  const rot = ROTULO[carta.v] || carta.v;
+  const dentro = carta.c === null ? `<span>${rot}</span>` : rot;
+  return `<span class="carta ${cls} ${extra}" data-id="${carta.id}" title="${nomeCarta(carta)} (${codigo(carta)})">${dentro}</span>`;
+}
+const htmlVerso = (extra = "") => `<span class="carta verso ${extra}"></span>`;
+// desempate fixo: ordem alfabética do código (no Python, é só opcoes.sort())
+function ordemFixa(a, b) {
+  const x = codigo(a), y = codigo(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+// só para mostrar a mão arrumada na tela
+const ORDEM_TELA = ["0","1","2","3","4","5","6","7","8","9","P","I","+2","C","+4"];
+function ordemTela(a, b) {
+  const ca = a.c === null ? 4 : CORES.indexOf(a.c), cb = b.c === null ? 4 : CORES.indexOf(b.c);
+  return ca !== cb ? ca - cb : ORDEM_TELA.indexOf(a.v) - ORDEM_TELA.indexOf(b.v);
+}
+
+// ---------- embaralhar (o estado do sorteio fica dentro do jogo, para poder voltar) ----------
+function sortear(g) {
+  g.semente = (g.semente + 0x6D2B79F5) >>> 0;
+  let t = g.semente;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function embaralhar(lista, g) {
+  for (let i = lista.length - 1; i > 0; i--) {
+    const j = Math.floor(sortear(g) * (i + 1));
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+  }
+  return lista;
+}
+
+// ---------- critérios ----------
+// filtrar: como o site separa as cartas · pseudo: o mesmo em português · py: o mesmo em Python
+const CRITERIOS = {
+  mais2: { nome: "Jogar +2", desc: "Prefere as cartas +2.",
+    filtrar: cs => cs.filter(c => c.v === "+2"),
+    pseudo: ["se alguma opção é +2:", "    fico só com as que são +2"], py: 'carta[1] == "+"' },
+  guardarMais2: { nome: "Guardar +2", desc: "Só joga +2 se não tiver outra carta.",
+    nenhuma: "só sobrou +2: continua nas opções (melhor jogar do que comprar)",
+    filtrar: cs => cs.filter(c => c.v !== "+2"),
+    pseudo: ["se tenho opções que não são +2:", "    tiro os +2 das opções"], py: 'carta[1] != "+"' },
+  coringa: { nome: "Jogar Coringa", desc: "Prefere o Coringa simples.",
+    filtrar: cs => cs.filter(c => c.v === "C"),
+    pseudo: ["se alguma opção é Coringa:", "    fico só com o Coringa"], py: 'carta == "CC"' },
+  guardarCoringa: { nome: "Guardar Coringa", desc: "Só joga o Coringa se não tiver outra carta.",
+    nenhuma: "só sobrou Coringa: continua nas opções (melhor jogar do que comprar)",
+    filtrar: cs => cs.filter(c => c.v !== "C"),
+    pseudo: ["se tenho opções que não são Coringa:", "    tiro o Coringa das opções"], py: 'carta != "CC"' },
+  mais4: { nome: "Jogar Coringa +4", desc: "Prefere o Coringa +4.",
+    filtrar: cs => cs.filter(c => c.v === "+4"),
+    pseudo: ["se alguma opção é Coringa +4:", "    fico só com o Coringa +4"], py: 'carta == "CQ"' },
+  guardarMais4: { nome: "Guardar Coringa +4", desc: "Só joga o +4 se não tiver outra carta.",
+    nenhuma: "só sobrou Coringa +4: continua nas opções (melhor jogar do que comprar)",
+    filtrar: cs => cs.filter(c => c.v !== "+4"),
+    pseudo: ["se tenho opções que não são Coringa +4:", "    tiro o Coringa +4 das opções"], py: 'carta != "CQ"' },
+  pularInverter: { nome: "Jogar Pular ou Inverter", desc: "Prefere Pular e Inverter.",
+    filtrar: cs => cs.filter(c => c.v === "P" || c.v === "I"),
+    pseudo: ["se alguma opção é Pular ou Inverter:", "    fico só com elas"], py: 'carta[1] == "P" or carta[1] == "I"' },
+  guardarPularInverter: { nome: "Guardar Pular e Inverter", desc: "Só joga Pular ou Inverter se não tiver outra carta.",
+    nenhuma: "só sobrou Pular ou Inverter: continua nas opções (melhor jogar do que comprar)",
+    filtrar: cs => cs.filter(c => c.v !== "P" && c.v !== "I"),
+    pseudo: ["se tenho opções que não são Pular nem Inverter:", "    tiro Pular e Inverter das opções"], py: 'carta[1] != "P" and carta[1] != "I"' },
+  manterCor: { nome: "Manter a cor da mesa", desc: "Prefere cartas da cor que está valendo.",
+    filtrar: (cs, g) => cs.filter(c => c.c === g.cor),
+    pseudo: ["se alguma opção é da cor que está valendo:", "    fico só com as dessa cor"], py: "carta[0] == cor_mesa" },
+  mudarCor: { nome: "Mudar de cor", desc: "Prefere cartas de outra cor (coringas têm peça própria).",
+    filtrar: (cs, g) => cs.filter(c => c.c !== null && c.c !== g.cor),
+    pseudo: ["se alguma opção é de outra cor (sem contar coringas):", "    fico só com elas"], py: 'carta[0] != cor_mesa and carta[0] != "C"' },
+  maiorNumero: { nome: "Jogar o maior número", desc: "Entre cartas com número, a mais alta.",
+    filtrar: cs => {
+      const nums = cs.filter(ehNumero);
+      const max = Math.max(-1, ...nums.map(c => +c.v));
+      return nums.filter(c => +c.v === max);
+    },
+    pseudo: ["se alguma opção tem número:", "    fico só com as de maior número"],
+    pyBloco: [
+      "maior = -1",
+      "for carta in opcoes:",
+      '    if carta[1] in "0123456789":',
+      "        if int(carta[1]) > maior:",
+      "            maior = int(carta[1])",
+      "separadas = []",
+      "for carta in opcoes:",
+      '    if carta[1] in "0123456789":',
+      "        if int(carta[1]) == maior:",
+      "            separadas.append(carta)",
+    ] },
+  menorNumero: { nome: "Jogar o menor número", desc: "Entre cartas com número, a mais baixa.",
+    filtrar: cs => {
+      const nums = cs.filter(ehNumero);
+      const min = Math.min(99, ...nums.map(c => +c.v));
+      return nums.filter(c => +c.v === min);
+    },
+    pseudo: ["se alguma opção tem número:", "    fico só com as de menor número"],
+    pyBloco: [
+      "menor = 10",
+      "for carta in opcoes:",
+      '    if carta[1] in "0123456789":',
+      "        if int(carta[1]) < menor:",
+      "            menor = int(carta[1])",
+      "separadas = []",
+      "for carta in opcoes:",
+      '    if carta[1] in "0123456789":',
+      "        if int(carta[1]) == menor:",
+      "            separadas.append(carta)",
+    ] },
+  corQueMaisTenho: { nome: "Jogar a cor de que tenho mais", desc: "Prefere a cor que mais aparece na mão.",
+    filtrar: (cs, g, mao) => {
+      const qtd = contarCores(mao);
+      const coloridas = cs.filter(c => c.c !== null);
+      const max = Math.max(-1, ...coloridas.map(c => qtd[c.c]));
+      return coloridas.filter(c => qtd[c.c] === max);
+    },
+    pseudo: ["se alguma opção não é coringa:", "    fico só com as da cor que mais aparece na minha mão"],
+    pyBloco: [
+      "maior_quantidade = 0",
+      "for carta in opcoes:",
+      '    if carta[0] != "C":',
+      "        quantidade = 0",
+      "        for outra in mao:",
+      "            if outra[0] == carta[0]:",
+      "                quantidade = quantidade + 1",
+      "        if quantidade > maior_quantidade:",
+      "            maior_quantidade = quantidade",
+      "separadas = []",
+      "for carta in opcoes:",
+      '    if carta[0] != "C":',
+      "        quantidade = 0",
+      "        for outra in mao:",
+      "            if outra[0] == carta[0]:",
+      "                quantidade = quantidade + 1",
+      "        if quantidade == maior_quantidade:",
+      "            separadas.append(carta)",
+    ] },
+  atacar: { nome: "Atacar quem está quase ganhando", desc: "Se o próximo tem 2 cartas ou menos, prefere +2, +4 e Pular.",
+    filtrar: (cs, g) => {
+      const prox = ((g.vez + g.dir) % g.n + g.n) % g.n;
+      if (g.maos[prox].length > 2) return [];
+      return cs.filter(c => c.v === "+2" || c.v === "+4" || c.v === "P");
+    },
+    pseudo: ["se o próximo jogador tem 2 cartas ou menos", "e alguma opção é +2, Coringa +4 ou Pular:", "    fico só com elas"],
+    pyBloco: [
+      "separadas = []",
+      "if cartas_do_proximo <= 2:",
+      "    for carta in opcoes:",
+      '        if carta[1] == "+" or carta == "CQ" or carta[1] == "P":',
+      "            separadas.append(carta)",
+    ] },
+};
+// critérios opostos ficam juntos numa peça só
+const GRUPOS = [
+  { id: "mais2", nome: "+2", lados: [["mais2", "jogar"], ["guardarMais2", "guardar"]] },
+  { id: "coringa", nome: "Coringa", lados: [["coringa", "jogar"], ["guardarCoringa", "guardar"]] },
+  { id: "mais4", nome: "Coringa +4", lados: [["mais4", "jogar"], ["guardarMais4", "guardar"]] },
+  { id: "pularInverter", nome: "Pular e Inverter", lados: [["pularInverter", "jogar"], ["guardarPularInverter", "guardar"]] },
+  { id: "cor", nome: "Cor da mesa", lados: [["manterCor", "manter"], ["mudarCor", "mudar"]] },
+  { id: "numero", nome: "Número", lados: [["maiorNumero", "o maior"], ["menorNumero", "o menor"]] },
+  { id: "corMais", nome: "Cor de que tenho mais", lados: [["corQueMaisTenho", null]] },
+  { id: "atacar", nome: "Atacar quem está quase ganhando", lados: [["atacar", null]] },
+];
+const grupoDe = critId => GRUPOS.find(gr => gr.lados.some(l => l[0] === critId));
+const ANTIGOS = { penalidade: "mais2", guardarPenalidade: "guardarMais2" };
+
+const ESCOLHA_COR = {
+  mais: { nome: "a cor de que tenho mais cartas",
+    pseudo: ["conto as cartas de cada cor que ficaram na mão", "escolho a cor que mais aparece"],
+    py: [
+      'cor_escolhida = "A"',
+      "maior_quantidade = -1",
+      'for cor in "ARVZ":',
+      "    quantidade = 0",
+      "    for carta in mao:",
+      "        if carta[0] == cor:",
+      "            quantidade = quantidade + 1",
+      "    if quantidade > maior_quantidade:",
+      "        maior_quantidade = quantidade",
+      "        cor_escolhida = cor",
+    ] },
+  pontos: { nome: "a cor com a maior soma de números",
+    pseudo: ["somo os números das cartas de cada cor que ficaram na mão", "escolho a cor com a maior soma"],
+    py: [
+      'cor_escolhida = "A"',
+      "maior_soma = -1",
+      'for cor in "ARVZ":',
+      "    soma = 0",
+      "    for carta in mao:",
+      '        if carta[0] == cor and carta[1] in "0123456789":',
+      "            soma = soma + int(carta[1])",
+      "    if soma > maior_soma:",
+      "        maior_soma = soma",
+      "        cor_escolhida = cor",
+    ] },
+  manter: { nome: "a mesma cor que já estava valendo",
+    pseudo: ["escolho a mesma cor que já estava valendo"],
+    py: ["cor_escolhida = cor_mesa"] },
+};
+const DEFESA = {
+  devolver: { nome: "devolvo, se tiver carta igual" },
+  aceitar: { nome: "aceito: compro tudo e passo a vez" },
+};
+const defesaDe = e => (e.defesa === "aceitar" ? "aceitar" : "devolver");
+function contarCores(mao) {
+  const q = { R: 0, B: 0, G: 0, Y: 0 };
+  for (const c of mao) if (c.c !== null) q[c.c]++;
+  return q;
+}
+function escolherCor(modo, maoRestante, g) {
+  if (modo === "manter") return g.cor;
+  const pesos = { R: 0, B: 0, G: 0, Y: 0 };
+  for (const c of maoRestante) {
+    if (c.c === null) continue;
+    if (modo === "mais") pesos[c.c]++;
+    else if (ehNumero(c)) pesos[c.c] += +c.v;
+  }
+  let melhor = CORES_ALFA[0];
+  for (const c of CORES_ALFA) if (pesos[c] > pesos[melhor]) melhor = c;
+  return melhor;
+}
+
+// ---------- estratégia em pseudocódigo e em Python ----------
+function pseudocodigo(est) {
+  const L = defesaDe(est) === "aceitar"
+    ? ["se recebi penalidade (+2 ou +4 acumulado):", "    compro tudo e passo a vez, mesmo podendo devolver",
+       "senão:", "    opções = as cartas da minha mão que posso jogar", ""]
+    : ["se recebi penalidade (+2 ou +4 acumulado):", "    opções = as cartas iguais à de cima (+2 sobre +2, +4 sobre +4)",
+       "senão:", "    opções = as cartas da minha mão que posso jogar", ""];
+  L.push("se não tenho nenhuma opção:",
+    "    se recebi penalidade:", "        compro tudo e paro aqui",
+    "    senão:", "        compro uma carta", "        se ela serve, jogo essa carta", "        paro aqui",
+    "se tenho só uma opção:", "    jogo essa carta e paro aqui", "");
+  est.criterios.forEach((id, i) => {
+    L.push(`passo ${i + 1}: ${CRITERIOS[id].nome}`);
+    for (const t of CRITERIOS[id].pseudo) L.push("    " + t);
+    L.push("    se sobrou só uma opção, jogo essa carta e paro aqui", "");
+  });
+  L.push("se cheguei aqui, sobrou mais de uma opção:",
+    "    jogo a primeira em ordem alfabética do código da carta", "",
+    "quando jogo um coringa:");
+  for (const t of ESCOLHA_COR[est.cor].pseudo) L.push("    " + t);
+  return L.join("\n");
+}
+function python(est) {
+  const recuo = (linhas, n) => linhas.map(l => " ".repeat(n) + l);
+  const L = [
+    `# Estratégia: ${est.nome || "sem nome"}`,
+    "",
+    "# Cartas que posso jogar",
+    "opcoes = []",
+  ];
+  if (defesaDe(est) === "aceitar") {
+    L.push("# Defesa: se recebi penalidade, aceito e não procuro carta",
+      "if penalidade == 0:",
+      "    for carta in mao:",
+      '        if carta[0] == "C" or carta[0] == cor_mesa or carta[1] == carta_mesa[1]:',
+      "            opcoes.append(carta)");
+  } else {
+    L.push("if penalidade > 0:",
+      "    # Defesa: devolvo com carta igual à de cima (+2 sobre +2, +4 sobre +4)",
+      "    for carta in mao:",
+      "        if carta[1] == carta_mesa[1]:",
+      "            opcoes.append(carta)",
+      "else:",
+      "    for carta in mao:",
+      '        if carta[0] == "C" or carta[0] == cor_mesa or carta[1] == carta_mesa[1]:',
+      "            opcoes.append(carta)");
+  }
+  est.criterios.forEach((id, i) => {
+    const cr = CRITERIOS[id];
+    L.push("", `# Passo ${i + 1}: ${cr.nome}`);
+    if (cr.pyBloco) L.push(...cr.pyBloco);
+    else L.push("separadas = []", "for carta in opcoes:", `    if ${cr.py}:`, "        separadas.append(carta)");
+    L.push("if len(separadas) > 0:", "    opcoes = separadas");
+    if (cr.nenhuma) L.push("# Se não separei nenhuma, " + cr.nenhuma.replace(/^só sobrou (.*?): continua nas opções/, "só sobrou $1 e opcoes continua igual"));
+  });
+  L.push("",
+    "if len(opcoes) == 0:",
+    "    if penalidade > 0:",
+    '        print("Compro", penalidade, "cartas e passo a vez")',
+    "    else:",
+    '        print("Não tenho carta: compro uma e, se ela servir, jogo")',
+    "else:",
+    "    # Desempate fixo: a primeira em ordem alfabética",
+    "    opcoes.sort()",
+    "    escolhida = opcoes[0]",
+    '    print("Jogo", escolhida)',
+    '    if escolhida[0] == "C":',
+    `        # Cor do coringa: ${ESCOLHA_COR[est.cor].nome}`,
+    "        mao.remove(escolhida)",
+    ...recuo(ESCOLHA_COR[est.cor].py, 8),
+    '        print("Escolho a cor", cor_escolhida)');
+  return L.join("\n");
+}
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+function htmlCodigo(texto, modo = "pseudo") {
+  const linhas = texto.split("\n").map(l => {
+    if (modo === "python") {
+      const i = l.indexOf("#");
+      const antes = i >= 0 ? l.slice(0, i) : l, com = i >= 0 ? l.slice(i) : "";
+      let h = esc(antes)
+        .replace(/(&quot;.*?&quot;)/g, '<span class="str">$1</span>')
+        .replace(/\b(if|else|for|in|and|or|not)\b(?![^<]*<\/span>)/g, '<span class="kw">$1</span>');
+      return h + (com ? `<span class="com">${esc(com)}</span>` : "");
+    }
+    return esc(l)
+      .replace(/^(\s*)(se|senão)\b/, '$1<span class="kw">$2</span>')
+      .replace(/^(passo \d+:.*)$/, '<span class="passo-t">$1</span>');
+  });
+  return `<pre class="codigo${modo === "python" ? "" : " quebra"}">${linhas.join("\n")}</pre>`;
+}
+
+// ---------- estratégias do computador ----------
+const PRESETS = [
+  { id: "pc-atacante", preset: true, nome: "Computador: Atacante", criterios: ["mais2", "mais4", "pularInverter", "mudarCor", "maiorNumero"], cor: "mais", defesa: "devolver" },
+  { id: "pc-economico", preset: true, nome: "Computador: Econômico", criterios: ["guardarMais4", "manterCor", "guardarCoringa", "guardarMais2", "menorNumero"], cor: "mais", defesa: "devolver" },
+  { id: "pc-organizado", preset: true, nome: "Computador: Organizado", criterios: ["atacar", "guardarMais4", "corQueMaisTenho", "manterCor", "maiorNumero"], cor: "mais", defesa: "devolver" },
+];
+
+// ---------- motor do jogo ----------
+const topoMesa = g => g.descarte[g.descarte.length - 1];
+function novoJogo(n, seed, inicio = 0) {
+  const g = { n, semente: seed >>> 0, monte: null, maos: null, descarte: null, cor: null, dir: 1, vez: 0, pend: 0, vencedor: null, jogadas: 0 };
+  const monte = embaralhar(criarBaralho(), g);
+  const maos = Array.from({ length: n }, () => []);
+  for (let k = 0; k < 7; k++) for (let p = 0; p < n; p++) maos[p].push(monte.pop());
+  let topo = monte.pop();
+  while (!ehNumero(topo)) { monte.unshift(topo); topo = monte.pop(); }
+  Object.assign(g, { monte, maos, descarte: [topo], cor: topo.c, vez: inicio });
+  return g;
+}
+function comprar(g, p, k) {
+  const compradas = [];
+  for (let i = 0; i < k; i++) {
+    if (g.monte.length === 0) {
+      const topo = g.descarte.pop();
+      g.monte = embaralhar(g.descarte, g);
+      g.descarte = [topo];
+      if (g.monte.length === 0) break;
+    }
+    const c = g.monte.pop();
+    g.maos[p].push(c);
+    compradas.push(c);
+  }
+  return compradas;
+}
+const podeJogar = (g, c) => c.c === null || c.c === g.cor || c.v === topoMesa(g).v;
+// penalidade acumulada: +2 só sobre +2, +4 só sobre +4
+const podeDevolver = (g, c) => c.v === topoMesa(g).v;
+function avancar(g, k) { g.vez = ((g.vez + g.dir * k) % g.n + g.n) % g.n; }
+function jogarCarta(g, p, carta, cor) {
+  const mao = g.maos[p];
+  mao.splice(mao.indexOf(carta), 1);
+  g.descarte.push(carta);
+  g.cor = carta.c === null ? cor : carta.c;
+  g.jogadas++;
+  if (mao.length === 0) { g.vencedor = p; return; }
+  if (carta.v === "+2") { g.pend += 2; avancar(g, 1); }
+  else if (carta.v === "+4") { g.pend += 4; avancar(g, 1); }
+  else if (carta.v === "P") avancar(g, 2);
+  else if (carta.v === "I") { if (g.n === 2) avancar(g, 2); else { g.dir *= -1; avancar(g, 1); } }
+  else avancar(g, 1);
+}
+function decidir(est, opcoes, g, mao) {
+  let conj = opcoes.slice();
+  const passos = [];
+  for (const id of est.criterios) {
+    if (conj.length === 1) { passos.push({ id, st: "dispensado" }); continue; }
+    const f = CRITERIOS[id].filtrar(conj, g, mao);
+    if (f.length === 0) passos.push({ id, st: "nenhuma" });
+    else if (f.length === conj.length) passos.push({ id, st: "todas" });
+    else { passos.push({ id, st: "filtrou", sobrou: f }); conj = f; }
+  }
+  const empate = new Set(conj.map(codigo)).size > 1 ? conj.slice() : null;
+  conj.sort(ordemFixa);
+  return { opcoes, passos, empate, carta: conj[0] };
+}
+function turnoRobo(g, est) {
+  const p = g.vez, mao = g.maos[p];
+  if (g.pend > 0) {
+    const ops = mao.filter(c => podeDevolver(g, c));
+    const aceitou = ops.length > 0 && est.defesa === "aceitar";
+    if (ops.length && !aceitou) return jogarComDecisao(g, est, p, ops, true);
+    const comp = comprar(g, p, g.pend);
+    g.pend = 0; g.jogadas++; avancar(g, 1);
+    return { tipo: "penalidade", p, qtd: comp.length, aceitou };
+  }
+  const ops = mao.filter(c => podeJogar(g, c));
+  if (ops.length) return jogarComDecisao(g, est, p, ops, false);
+  const comp = comprar(g, p, 1);
+  if (comp.length && podeJogar(g, comp[0])) {
+    const carta = comp[0];
+    const cor = carta.c === null ? escolherCor(est.cor, mao.filter(x => x !== carta), g) : null;
+    jogarCarta(g, p, carta, cor);
+    return { tipo: "comprouJogou", p, carta, cor };
+  }
+  g.jogadas++; avancar(g, 1);
+  return { tipo: "comprouPassou", p, qtd: comp.length };
+}
+function jogarComDecisao(g, est, p, ops, devolveu) {
+  const mao = g.maos[p];
+  const d = decidir(est, ops, g, mao);
+  const carta = d.carta;
+  const cor = carta.c === null ? escolherCor(est.cor, mao.filter(x => x !== carta), g) : null;
+  jogarCarta(g, p, carta, cor);
+  return { tipo: "jogou", p, carta, cor, decisao: d, devolveu };
+}
+
+// ---------- estratégias salvas neste navegador ----------
+const CHAVE = "uno-estrategias-v1";
+function semRepetirGrupo(criterios) {
+  const vistos = new Set();
+  return criterios.map(id => ANTIGOS[id] || id).filter(id => {
+    if (!CRITERIOS[id]) return false;
+    const g = grupoDe(id).id;
+    if (vistos.has(g)) return false;
+    vistos.add(g);
+    return true;
+  });
+}
+function lerSalvas() {
+  try {
+    const l = JSON.parse(localStorage.getItem(CHAVE));
+    if (!Array.isArray(l)) return [];
+    return l.filter(e => e && typeof e.nome === "string" && Array.isArray(e.criterios))
+      .map(e => ({ id: e.id, nome: e.nome, criterios: semRepetirGrupo(e.criterios), cor: ESCOLHA_COR[e.cor] ? e.cor : "mais", defesa: defesaDe(e) }));
+  } catch { return []; }
+}
+function gravarSalvas(lista) {
+  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); return true; } catch { return false; }
+}
+let salvas = lerSalvas();
+const todas = () => PRESETS.concat(salvas);
+const acharEst = id => todas().find(e => e.id === id);
+const $ = id => document.getElementById(id);
+
+// ---------- abas e seletores ----------
+$("nav").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-aba]");
+  if (!b) return;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("ativo", x === b));
+  document.querySelectorAll(".aba").forEach(a => a.classList.toggle("ativa", a.id === "aba-" + b.dataset.aba));
+  if (b.dataset.aba !== "partida") pararAuto();
+  window.scrollTo({ top: 0 });
+});
+// grupo de botões em que só um fica selecionado
+function seg(id, aoMudar) {
+  $(id).addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    $(id).querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+    if (aoMudar) aoMudar(b);
+  });
+}
+const valorSeg = id => $(id).querySelector("button.sel").textContent;
+
+// ---------- editor ----------
+const novaEstrategia = () => ({ id: null, nome: "", criterios: [], cor: "mais", defesa: "devolver" });
+let editando = novaEstrategia();
+let modoCodigo = "pseudo";
+$("ed-defesa").innerHTML = Object.entries(DEFESA).map(([k, v]) => `<option value="${k}">${v.nome}</option>`).join("");
+$("ed-cor").innerHTML = Object.entries(ESCOLHA_COR).map(([k, v]) => `<option value="${k}">${v.nome}</option>`).join("");
+
+function renderEditor() {
+  $("ed-titulo").textContent = editando.id ? "Editando estratégia" : "Nova estratégia";
+  $("ed-nome").value = editando.nome;
+  $("ed-cor").value = editando.cor;
+  $("ed-defesa").value = defesaDe(editando);
+  const ordem = editando.criterios;
+  const ligadas = ordem.map((id, i) => {
+    const gr = grupoDe(id);
+    const lados = gr.lados.length > 1 ? `<span class="seg">${gr.lados.map(([cid, rot]) =>
+      `<button class="${cid === id ? "sel" : ""}" data-acao="lado" data-i="${i}" data-id="${cid}">${rot}</button>`).join("")}</span>` : "";
+    return `<li class="passo"><button class="chave on" data-acao="desligar" data-i="${i}" title="Desligar"></button>
+      <span class="num">${i + 1}</span>
+      <span class="txt"><b>${gr.nome}</b>${lados}</span>
+      <span class="acoes">
+        <button class="icone" data-acao="subir" data-i="${i}" ${i === 0 ? "disabled" : ""} title="Subir">↑</button>
+        <button class="icone" data-acao="descer" data-i="${i}" ${i === ordem.length - 1 ? "disabled" : ""} title="Descer">↓</button>
+      </span></li>`;
+  });
+  const usados = ordem.map(id => grupoDe(id).id);
+  const desligadas = GRUPOS.filter(gr => !usados.includes(gr.id)).map(gr => `
+    <li class="passo desligado"><button class="chave" data-acao="ligar" data-id="${gr.lados[0][0]}" title="Ligar"></button>
+      <span class="num vazio-num"></span>
+      <span class="txt"><b>${gr.nome}</b><span class="pequeno suave">${gr.lados.length > 1 ? gr.lados.map(([, rot]) => rot).join(" ou ") : CRITERIOS[gr.lados[0][0]].desc}</span></span></li>`);
+  $("ed-ordem").innerHTML = ligadas.join("") + desligadas.join("");
+  renderCodigo();
+}
+function renderCodigo() {
+  const texto = modoCodigo === "python" ? python(editando) : pseudocodigo(editando);
+  $("ed-codigo").innerHTML = htmlCodigo(texto, modoCodigo);
+}
+$("ed-ordem").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-acao]");
+  if (!b) return;
+  const i = +b.dataset.i, l = editando.criterios;
+  if (b.dataset.acao === "subir") [l[i - 1], l[i]] = [l[i], l[i - 1]];
+  if (b.dataset.acao === "descer") [l[i + 1], l[i]] = [l[i], l[i + 1]];
+  if (b.dataset.acao === "desligar") l.splice(i, 1);
+  if (b.dataset.acao === "ligar") l.push(b.dataset.id);
+  if (b.dataset.acao === "lado") l[i] = b.dataset.id;
+  renderEditor();
+});
+$("ed-nome").addEventListener("input", () => { editando.nome = $("ed-nome").value; if (modoCodigo === "python") renderCodigo(); });
+$("ed-cor").addEventListener("change", () => { editando.cor = $("ed-cor").value; renderCodigo(); });
+$("ed-defesa").addEventListener("change", () => { editando.defesa = $("ed-defesa").value; renderCodigo(); });
+$("ed-limpar").addEventListener("click", () => { editando = novaEstrategia(); mensagem(""); renderEditor(); });
+seg("cod-modo", b => { modoCodigo = b.dataset.modo; renderCodigo(); });
+$("cod-copiar").addEventListener("click", async () => {
+  const texto = modoCodigo === "python" ? python(editando) : pseudocodigo(editando);
+  try { await navigator.clipboard.writeText(texto); $("cod-copiar").textContent = "Copiado!"; }
+  catch { $("cod-copiar").textContent = "Não deu para copiar"; }
+  setTimeout(() => { $("cod-copiar").textContent = "Copiar"; }, 1500);
+});
+function mensagem(txt, ok = true) {
+  $("ed-msg").textContent = txt;
+  $("ed-msg").className = ok ? "ok-msg" : "erro-msg";
+}
+$("ed-salvar").addEventListener("click", () => {
+  const nome = editando.nome.trim();
+  if (!nome) { mensagem("Dê um nome para a estratégia.", false); $("ed-nome").focus(); return; }
+  if (PRESETS.some(p => p.nome.toLowerCase() === nome.toLowerCase())) { mensagem("Esse nome é do computador. Escolha outro.", false); return; }
+  const mesmoNome = salvas.find(e => e.nome.toLowerCase() === nome.toLowerCase() && e.id !== editando.id);
+  if (mesmoNome && !confirm(`Já existe "${mesmoNome.nome}". Substituir?`)) return;
+  if (mesmoNome) salvas = salvas.filter(e => e !== mesmoNome);
+  const est = { id: editando.id || "e" + Date.now().toString(36), nome, criterios: editando.criterios.slice(), cor: editando.cor, defesa: defesaDe(editando) };
+  const i = salvas.findIndex(e => e.id === est.id);
+  if (i >= 0) salvas[i] = est; else salvas.push(est);
+  const ok = gravarSalvas(salvas);
+  editando = { ...est, criterios: est.criterios.slice() };
+  mensagem(ok ? `Salva: ${nome}` : "Não consegui gravar neste navegador.", ok);
+  renderEditor(); renderListas(); renderAssentos();
+});
+
+function htmlEstrategia(e, botoes) {
+  const crits = e.criterios.length ? e.criterios.map(id => `<li>${CRITERIOS[id].nome}</li>`).join("") : "<li>só o desempate fixo</li>";
+  return `<div class="salva"><b>${esc(e.nome.replace(/^Computador: /, ""))}</b>
+    <ol>${crits}</ol>
+    <span class="pequeno suave">Coringa: ${ESCOLHA_COR[e.cor].nome}. Defesa: ${defesaDe(e) === "aceitar" ? "aceita" : "devolve"}.</span>
+    <div class="linha">${botoes}</div></div>`;
+}
+function renderListas() {
+  $("lista-estrategias").innerHTML = salvas.length ? salvas.map(e => htmlEstrategia(e,
+    `<button class="btn" data-acao="editar" data-id="${e.id}">Editar</button>
+     <button class="btn" data-acao="copiar" data-id="${e.id}">Copiar</button>
+     <button class="btn" data-acao="apagar" data-id="${e.id}">Apagar</button>`)).join("")
+    : `<div class="vazio">Nenhuma estratégia salva ainda.</div>`;
+  $("lista-presets").innerHTML = PRESETS.map(e => htmlEstrategia(e,
+    `<button class="btn" data-acao="copiar" data-id="${e.id}">Usar como base</button>`)).join("");
+}
+function acaoLista(ev) {
+  const b = ev.target.closest("button[data-acao]");
+  if (!b) return;
+  const e = acharEst(b.dataset.id);
+  if (!e) return;
+  if (b.dataset.acao === "apagar") {
+    if (!confirm(`Apagar "${e.nome}"?`)) return;
+    salvas = salvas.filter(x => x.id !== e.id);
+    gravarSalvas(salvas);
+    if (editando.id === e.id) editando.id = null;
+    renderListas(); renderAssentos();
+    return;
+  }
+  const base = { criterios: e.criterios.slice(), cor: e.cor, defesa: defesaDe(e) };
+  editando = b.dataset.acao === "editar"
+    ? { id: e.id, nome: e.nome, ...base }
+    : { id: null, nome: e.nome.replace(/^Computador: /, "") + " (cópia)", ...base };
+  mensagem("");
+  renderEditor();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("lista-estrategias").addEventListener("click", acaoLista);
+$("lista-presets").addEventListener("click", acaoLista);
+
+// ---------- lugares na mesa ----------
+const seedAleatoria = () => Math.floor(Math.random() * 4294967296);
+function opcoesAssento(comHumano, valor) {
+  const opt = (v, nome) => `<option value="${v}" ${valor === v ? "selected" : ""}>${esc(nome)}</option>`;
+  let h = comHumano ? opt("humano", "Eu jogo") : "";
+  if (salvas.length) h += `<optgroup label="Alunos">${salvas.map(e => opt(e.id, e.nome)).join("")}</optgroup>`;
+  h += `<optgroup label="Computador">${PRESETS.map(e => opt(e.id, e.nome)).join("")}</optgroup>`;
+  return h;
+}
+function renderAssentosEm(prefixo, comHumano) {
+  const n = +valorSeg(prefixo + "-n");
+  const atuais = [...document.querySelectorAll(`#${prefixo}-assentos select`)].map(s => s.value);
+  const usados = [];
+  let html = "";
+  for (let i = 0; i < n; i++) {
+    let v = atuais[i];
+    if (!v || (v !== "humano" && !acharEst(v))) v = (todas().find(e => !usados.includes(e.id)) || PRESETS[0]).id;
+    usados.push(v);
+    html += `<label>Lugar ${i + 1}<select>${opcoesAssento(comHumano, v)}</select></label>`;
+  }
+  $(prefixo + "-assentos").innerHTML = html;
+}
+function renderAssentos() { renderAssentosEm("p", true); renderAssentosEm("s", false); }
+seg("p-n", () => renderAssentosEm("p", true));
+seg("s-n", () => renderAssentosEm("s", false));
+seg("s-qtd");
+function lerAssentos(prefixo) {
+  const vals = [...document.querySelectorAll(`#${prefixo}-assentos select`)].map(s => s.value);
+  const nomes = vals.map(v => v === "humano" ? "Você" : acharEst(v).nome.replace(/^Computador: /, ""));
+  return vals.map((v, i) => ({
+    humano: v === "humano",
+    est: v === "humano" ? null : acharEst(v),
+    nome: nomes[i] + (nomes.filter(x => x === nomes[i]).length > 1 ? ` (lugar ${i + 1})` : ""),
+  }));
+}
+
+// ---------- partida passo a passo ----------
+let P = null;
+
+$("p-comecar").addEventListener("click", () => {
+  pararAuto();
+  const assentos = lerAssentos("p");
+  if (assentos.filter(a => a.humano).length > 1) { alert("Só um lugar pode ser “Eu jogo”."); return; }
+  const inicio = Math.floor(Math.random() * assentos.length);
+  P = { g: novoJogo(assentos.length, seedAleatoria(), inicio), assentos, log: [], ultima: null, comprada: null, escolhendoCor: null, timer: null, hist: [] };
+  $("p-ver").checked = !assentos.some(a => a.humano);
+  P.log.push(`Partida nova. Quem começa foi sorteado: <b>${esc(assentos[inicio].nome)}</b>.`);
+  $("p-jogo").hidden = false;
+  $("p-config").hidden = true;
+  renderPartida();
+});
+$("p-nova").addEventListener("click", () => {
+  pararAuto();
+  $("p-jogo").hidden = true;
+  $("p-config").hidden = false;
+});
+const vezHumano = () => P && P.g.vencedor === null && P.assentos[P.g.vez].humano;
+
+function textoEvento(ev) {
+  const nome = `<b>${esc(P.assentos[ev.p].nome)}</b>`;
+  const corTxt = ev.cor ? ` e escolheu <b>${NOME_COR[ev.cor].toLowerCase()}</b>` : "";
+  if (ev.tipo === "jogou") return `${nome} ${ev.devolveu ? "devolveu a penalidade com" : "jogou"} ${htmlCarta(ev.carta, "pq")}${corTxt}`;
+  if (ev.tipo === "comprouJogou") return `${nome} não tinha carta, comprou ${htmlCarta(ev.carta, "pq")} e jogou${corTxt}`;
+  if (ev.tipo === "comprouPassou") return `${nome} não tinha carta, comprou ${ev.qtd ? "uma" : "nada (monte vazio)"} e passou a vez`;
+  if (ev.tipo === "penalidade") return `${nome} ${ev.aceitou ? "aceitou a penalidade" : "não pôde devolver"}: comprou <b>${ev.qtd}</b> cartas`;
+  return "";
+}
+function guardarEstado() {
+  P.hist.push({ g: structuredClone(P.g), logLen: P.log.length, ultima: P.ultima });
+}
+$("p-voltar").addEventListener("click", () => {
+  if (!P || !P.hist.length) return;
+  pararAuto();
+  const h = P.hist.pop();
+  P.g = h.g; P.log.length = h.logLen; P.ultima = h.ultima;
+  P.comprada = null; P.escolhendoCor = null;
+  renderPartida();
+});
+function jogadaRobo() {
+  guardarEstado();
+  const maoAntes = P.g.maos[P.g.vez].slice();
+  const ev = turnoRobo(P.g, P.assentos[P.g.vez].est);
+  ev.maoAntes = maoAntes;
+  registrar(ev);
+}
+function registrar(ev) {
+  P.log.push(textoEvento(ev));
+  if (P.g.vencedor !== null) P.log.push(`🏆 <b>${esc(P.assentos[P.g.vencedor].nome)}</b> venceu em ${P.g.jogadas} jogadas.`);
+  P.ultima = ev;
+}
+function htmlPorque(ev) {
+  const nome = esc(P.assentos[ev.p].nome);
+  if (P.assentos[ev.p].humano) return `<p>${textoEvento(ev)}.</p>`;
+  if (!$("p-ver").checked && P.assentos.some(a => a.humano)) return `<p>${textoEvento(ev)}.</p><p class="pequeno suave">Marque “mostrar todas as mãos” para ver o raciocínio.</p>`;
+  let mao = "";
+  if (ev.maoAntes) {
+    const ops = ev.decisao ? ev.decisao.opcoes : [];
+    mao = `<div class="pequeno suave">Mão antes de jogar</div><div style="margin:2px 0 6px">${ev.maoAntes.slice().sort(ordemTela).map(c =>
+      htmlCarta(c, "pq " + (c === ev.carta ? "escolhida" : ops.includes(c) ? "possivel" : "apagada"))).join("")}</div>`;
+  }
+  return mao + detalhePorque(ev, nome);
+}
+function detalhePorque(ev, nome) {
+  if (ev.tipo === "penalidade") return `<p>${ev.aceitou ? `Podia devolver, mas a estratégia de ${nome} é aceitar a penalidade.` : "Não tinha carta igual para devolver."} Comprou ${ev.qtd}.</p>`;
+  if (ev.tipo === "comprouPassou") return `<p>Nenhuma carta servia, e a comprada também não.</p>`;
+  if (ev.tipo === "comprouJogou") return `<p>Nenhuma carta servia. Comprou ${htmlCarta(ev.carta, "pq")}, que servia, e jogou na hora.</p>` + corPorque(ev);
+  const d = ev.decisao;
+  const qtd = d.opcoes.length === 1 ? "uma carta" : `${d.opcoes.length} cartas`;
+  let h = `<p>${ev.devolveu ? `Tinha penalidade na mesa e ${qtd} para devolver.` : `Tinha ${qtd} que podia jogar.`}</p>`;
+  if (d.opcoes.length === 1) return h + corPorque(ev);
+  if (d.passos.length) {
+    h += "<ol>";
+    for (const ps of d.passos) {
+      const n = CRITERIOS[ps.id].nome;
+      if (ps.st === "filtrou") h += `<li><b>${n}</b> → ficou com ${ps.sobrou.map(c => htmlCarta(c, "pq")).join("")}</li>`;
+      if (ps.st === "nenhuma") h += `<li class="apagado">${n}: nenhuma carta passou, passo ignorado</li>`;
+      if (ps.st === "todas") h += `<li class="apagado">${n}: todas passaram, nada mudou</li>`;
+      if (ps.st === "dispensado") h += `<li class="apagado">${n}: não precisou, já tinha decidido</li>`;
+    }
+    h += "</ol>";
+  }
+  if (d.empate) h += `<p>Sobraram ${d.empate.length} cartas: vale o <b>desempate fixo</b> (ordem alfabética do código) → ${htmlCarta(d.carta, "pq")}</p>`;
+  return h + corPorque(ev);
+}
+function corPorque(ev) {
+  if (!ev.cor) return "";
+  const est = P.assentos[ev.p].est;
+  return `<p>Cor escolhida: <span class="bola" style="background:${HEX_COR[ev.cor]};vertical-align:-3px"></span> <b>${NOME_COR[ev.cor]}</b>${est ? ` (${ESCOLHA_COR[est.cor].nome})` : ""}.</p>`;
+}
+
+function proximaJogada() {
+  if (!P || P.g.vencedor !== null || vezHumano()) { pararAuto(); return; }
+  jogadaRobo();
+  renderPartida();
+}
+function pararAuto() {
+  if (P && P.timer) { clearInterval(P.timer); P.timer = null; }
+  $("p-auto").textContent = "Automático";
+}
+$("p-prox").addEventListener("click", () => { pararAuto(); proximaJogada(); });
+$("p-auto").addEventListener("click", () => {
+  if (!P) return;
+  if (P.timer) { pararAuto(); return; }
+  P.timer = setInterval(proximaJogada, 900);
+  $("p-auto").textContent = "Pausar";
+  proximaJogada();
+});
+$("p-fim").addEventListener("click", () => {
+  pararAuto();
+  let guarda = 0;
+  while (P && P.g.vencedor === null && !vezHumano() && guarda++ < 5000) jogadaRobo();
+  renderPartida();
+});
+$("p-ver").addEventListener("change", renderPartida);
+
+// jogador humano
+function humanoJoga(carta, cor) {
+  if (!P.comprada) guardarEstado();
+  const g = P.g, p = g.vez;
+  const devolveu = g.pend > 0;
+  jogarCarta(g, p, carta, cor);
+  P.comprada = null; P.escolhendoCor = null;
+  registrar({ tipo: "jogou", p, carta, cor: carta.c === null ? cor : null, devolveu, decisao: null });
+  renderPartida();
+}
+$("p-jogadores").addEventListener("click", ev => {
+  const el = ev.target.closest(".carta.clicavel");
+  if (!el || !vezHumano()) return;
+  const carta = P.g.maos[P.g.vez].find(c => c.id === +el.dataset.id);
+  if (!carta) return;
+  if (carta.c === null) { P.escolhendoCor = carta; renderPartida(); return; }
+  humanoJoga(carta, null);
+});
+$("p-humano").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-h]");
+  if (!b || !vezHumano()) return;
+  const g = P.g, p = g.vez, acao = b.dataset.h;
+  if (acao === "cor") { humanoJoga(P.escolhendoCor, b.dataset.cor); return; }
+  if (acao === "cancelar") { P.escolhendoCor = null; renderPartida(); return; }
+  if (acao === "jogarComprada") {
+    if (P.comprada.c === null) { P.escolhendoCor = P.comprada; renderPartida(); }
+    else humanoJoga(P.comprada, null);
+    return;
+  }
+  if (acao === "passar") {
+    P.comprada = null; g.jogadas++; avancar(g, 1);
+    registrar({ tipo: "comprouPassou", p, qtd: 1 });
+    renderPartida(); return;
+  }
+  if (acao === "comprar") {
+    guardarEstado();
+    if (g.pend > 0) {
+      const comp = comprar(g, p, g.pend);
+      g.pend = 0; g.jogadas++; avancar(g, 1);
+      registrar({ tipo: "penalidade", p, qtd: comp.length });
+    } else {
+      const comp = comprar(g, p, 1);
+      if (comp.length && podeJogar(g, comp[0])) P.comprada = comp[0];
+      else { g.jogadas++; avancar(g, 1); registrar({ tipo: "comprouPassou", p, qtd: comp.length }); }
+    }
+    renderPartida();
+  }
+});
+
+function renderPartida() {
+  if (!P) return;
+  const g = P.g;
+  const sentido = g.n > 2 ? `<div class="dado"><small>Sentido</small><b>${g.dir === 1 ? "1 → 2 → 3" : "3 → 2 → 1"}</b></div>` : "";
+  $("p-mesa").innerHTML = `
+    ${htmlCarta(topoMesa(g), "gr")}
+    <div class="dado"><small>Cor valendo</small><b><span class="bola" style="background:${HEX_COR[g.cor]}"></span>${NOME_COR[g.cor]}</b></div>
+    <div class="dado"><small>Monte</small><b>${g.monte.length} cartas</b></div>
+    ${sentido}
+    ${g.pend ? `<span class="acumulado">+${g.pend} para ${esc(P.assentos[g.vez].nome)}</span>` : ""}`;
+
+  const ver = $("p-ver").checked;
+  const humano = vezHumano();
+  $("p-jogadores").innerHTML = P.assentos.map((a, i) => {
+    const mao = g.maos[i].slice().sort(ordemTela);
+    const mostra = ver || a.humano;
+    const cartas = mao.map(c => {
+      if (!mostra) return htmlVerso("pq");
+      let extra = "";
+      if (a.humano && humano && i === g.vez && !P.comprada && !P.escolhendoCor) {
+        const ok = g.pend > 0 ? podeDevolver(g, c) : podeJogar(g, c);
+        extra = ok ? "clicavel" : "apagada";
+      }
+      return htmlCarta(c, extra);
+    }).join("");
+    let etiqueta = "";
+    if (g.vencedor === i) etiqueta = `<span class="etiqueta ganhou">🏆 venceu</span>`;
+    else if (g.vencedor === null && g.vez === i) etiqueta = `<span class="etiqueta vez">joga agora</span>`;
+    else if (P.ultima && P.ultima.p === i && g.vencedor === null) etiqueta = `<span class="etiqueta ultimo">acabou de jogar</span>`;
+    const cls = g.vencedor === i ? "venceu" : (g.vencedor === null && g.vez === i ? "vez" : "");
+    return `<div class="jogador ${cls}"><div class="nome"><span>${esc(a.nome)} <span class="suave pequeno">· ${mao.length} cartas</span></span>${etiqueta}</div>
+      <div>${cartas || `<span class="suave">sem cartas</span>`}</div></div>`;
+  }).join("");
+
+  let h = "";
+  if (humano) {
+    if (P.escolhendoCor) {
+      h = `<div class="cores-btn linha"><b>Escolha a cor:</b> ${CORES.map(c => `<button data-h="cor" data-cor="${c}" style="background:${HEX_COR[c]}">${NOME_COR[c]}</button>`).join("")}
+        <button class="btn" data-h="cancelar">Voltar</button></div>`;
+    } else if (P.comprada) {
+      h = `<div class="linha"><span>Você comprou ${htmlCarta(P.comprada, "pq")} e ela serve.</span>
+        <button class="btn principal" data-h="jogarComprada">Jogar</button><button class="btn" data-h="passar">Passar a vez</button></div>`;
+    } else {
+      h = `<div class="linha"><b>Sua vez:</b> <span class="suave">${g.pend ? "clique numa carta igual para devolver ou" : "clique numa carta destacada ou"}</span>
+        <button class="btn" data-h="comprar">${g.pend ? `Comprar ${g.pend}` : "Comprar"}</button></div>`;
+    }
+  } else if (g.vencedor !== null) {
+    h = `<div class="vitoria">🏆 ${esc(P.assentos[g.vencedor].nome)} venceu em ${g.jogadas} jogadas.</div>`;
+  }
+  $("p-humano").innerHTML = h;
+  const parado = g.vencedor !== null || humano;
+  $("p-prox").disabled = parado;
+  $("p-auto").disabled = parado;
+  $("p-fim").disabled = parado;
+  if (parado) pararAuto();
+  $("p-prox").textContent = !parado ? `▶ Jogada de ${P.assentos[g.vez].nome}` : "Próxima jogada";
+  $("p-voltar").disabled = !P.hist.length;
+  $("p-porque-titulo").textContent = P.ultima ? `Última jogada: ${P.assentos[P.ultima.p].nome}` : "Última jogada";
+  $("p-porque").innerHTML = P.ultima ? htmlPorque(P.ultima) : `<span class="suave">Avance uma jogada para ver como a carta foi escolhida.</span>`;
+  $("p-log").innerHTML = P.log.slice().reverse().map(t => `<div>${t}</div>`).join("");
+}
+
+// ---------- simulação ----------
+let simulando = false;
+$("s-rodar").addEventListener("click", () => {
+  if (simulando) return;
+  const assentos = lerAssentos("s");
+  const qtd = +valorSeg("s-qtd");
+  const seed0 = seedAleatoria();
+  const n = assentos.length;
+  const vitorias = new Array(n).fill(0);
+  let semVencedor = 0, somaJogadas = 0, feitas = 0, comecouVenceu = 0;
+  simulando = true;
+  $("s-rodar").disabled = true;
+  function lote() {
+    const fim = Math.min(qtd, feitas + 250);
+    for (; feitas < fim; feitas++) {
+      // quem começa reveza: partida 1 começa o lugar 1, partida 2 o lugar 2, e assim por diante
+      const inicio = feitas % n;
+      const g = novoJogo(n, (seed0 + feitas) >>> 0, inicio);
+      let guarda = 0;
+      while (g.vencedor === null && guarda++ < 5000) turnoRobo(g, assentos[g.vez].est);
+      if (g.vencedor === null) { semVencedor++; continue; }
+      somaJogadas += g.jogadas;
+      vitorias[g.vencedor]++;
+      if (g.vencedor === inicio) comecouVenceu++;
+    }
+    $("s-prog").textContent = `${feitas} de ${qtd}…`;
+    if (feitas < qtd) setTimeout(lote, 0);
+    else {
+      simulando = false;
+      $("s-rodar").disabled = false;
+      $("s-prog").textContent = "";
+      mostrarResultado(assentos, vitorias, qtd, semVencedor, somaJogadas, comecouVenceu);
+    }
+  }
+  lote();
+});
+function mostrarResultado(assentos, vitorias, qtd, semVencedor, somaJogadas, comecouVenceu) {
+  const n = assentos.length;
+  const justo = 100 / n;
+  const ordem = assentos.map((a, i) => i).sort((a, b) => vitorias[b] - vitorias[a]);
+  const comVencedor = qtd - semVencedor;
+  let h = `<div class="cab"><h2>Resultado de ${qtd.toLocaleString("pt-BR")} partidas</h2></div><div class="resultado">`;
+  for (const i of ordem) {
+    const pct = qtd ? 100 * vitorias[i] / qtd : 0;
+    h += `<div class="res-linha"><span class="nome">${esc(assentos[i].nome)}</span>
+      <div class="barra"><div style="width:${pct}%"></div><span class="justo" style="left:${justo}%"></span></div>
+      <span class="pct">${pct.toFixed(1)}%</span></div>`;
+  }
+  h += `</div><p class="nota">A linha fina marca ${justo.toFixed(0)}%: o que cada um venceria se todos jogassem igual.`;
+  if (comVencedor) h += ` Em média, ${(somaJogadas / comVencedor).toFixed(0)} jogadas por partida. Quem começou venceu ${(100 * comecouVenceu / qtd).toFixed(1)}% das vezes (quem começa reveza).`;
+  h += `</p>`;
+  if (semVencedor) h += `<p class="alerta">${semVencedor} partida(s) passaram de 5000 jogadas e ficaram sem vencedor.</p>`;
+  if (qtd <= 100) h += `<p class="alerta">Com poucas partidas a sorte pesa muito. Rode de novo e veja se o resultado se mantém.</p>`;
+  $("s-res").innerHTML = h;
+  $("s-res").hidden = false;
+}
+
+$("regras-turno").innerHTML = htmlCodigo([
+  "se há penalidade acumulada na mesa:",
+  "    se tenho carta igual à de cima e minha defesa é devolver:",
+  "        uso minha estratégia para escolher entre elas e jogo",
+  "    senão:",
+  "        compro tudo o que acumulou e passo a vez",
+  "senão, se tenho cartas que posso jogar:",
+  "    uso minha estratégia para escolher uma e jogo",
+  "senão:",
+  "    compro uma carta",
+  "    se ela serve:",
+  "        jogo essa carta",
+  "    senão:",
+  "        passo a vez",
+].join("\n"));
+
+// ---------- início ----------
+renderEditor();
+renderListas();
+renderAssentos();
+</script>
+</body>
+</html>
